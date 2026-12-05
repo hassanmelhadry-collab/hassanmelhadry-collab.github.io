@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hassanmelhadry-collab.github.io/mohkam/sitemap.xml
