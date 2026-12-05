@@ -118,3 +118,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .case .cols3>div{background:var(--bg);border-radius:14px;padding:14px 16px}.case .cols3 b{display:block;color:var(--t2);margin-bottom:4px}
 @media(max-width:900px){.mod{grid-template-columns:minmax(0,1fr)}.rail{position:static}}
 @media(max-width:1200px) and (min-width:901px){nav a{padding:5px 7px;font-size:14px}}
+.shot{margin:0 0 22px;border-radius:16px;overflow:hidden;border:1px solid #cfe5e7;background:#0b1020;box-shadow:0 14px 36px rgba(11,59,74,.16)}
+.shot img{display:block;width:100%;height:auto}.shot figcaption{padding:8px 14px;font-size:14px;color:var(--mu);background:#f6fbfb}
+.shot.m{max-width:300px}footer .legal a{display:inline;margin-inline-end:14px;text-decoration:underline}

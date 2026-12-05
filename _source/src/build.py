@@ -32,7 +32,17 @@ def chrome(h, slug):
     h = h.replace('<button>➤</button>', '<button aria-label="Send">➤</button>').replace('placeholder="...">', 'placeholder="..." aria-label="Message">')
     h = h.replace("الشروط والخصوصية قيد المراجعة القانونية.", "الشروط والخصوصية: مسودة قيد المراجعة القانونية.").replace("Terms & privacy are under legal review.", "Terms & privacy: draft, under legal review.")
     return h
-def write(slug, h): open(f'{OUT}/{slug}.html','w',encoding='utf-8').write(h)
+def write(slug, h):
+    url = BASE + ('' if slug=='index' else slug+'.html')
+    h = h.replace('</head>', f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}"></head>', 1)
+    links = f'<p class="legal" style="margin-top:8px"><a href="terms.html">{bi("الشروط (مسودة)","Terms (draft)")}</a><a href="privacy.html">{bi("الخصوصية (مسودة)","Privacy (draft)")}</a></p></div></footer>'
+    h = h.replace('</div></footer>', links, 1)
+    open(f'{OUT}/{slug}.html','w',encoding='utf-8').write(h)
+BASE='https://hassanmelhadry-collab.github.io/mohkam/'
+def shot(n, a, e, cls=''):
+    return f'<figure class="shot {cls}"><img loading="lazy" src="{n}.jpg" alt="{e}"><figcaption>{bi(a+" — لقطة من البرنامج ببيانات تجريبية", e+" — product screenshot with sample data")}</figcaption></figure>'
+SHOT_D = shot('hr-dashboard','لوحة تحكم مُحكَم HR','Mohkam HR dashboard')
+SHOT_P = shot('hr-payroll','مسير الرواتب','Payroll run')
 
 def st(k):
     T={"exp":("تصدير ملفات","File export"),"part":("جزئي","Partial"),"ok":("متاح الآن","Available now"),"wip":("جارٍ العمل","In progress"),"wait":("بانتظار الدور","Queued"),"plan":("مخطط له","Planned")}
@@ -160,6 +170,7 @@ hr=sec("أقسام البرنامج","Program sections",grid([
  grp("الخدمة الذاتية","Self-service",[("بوابة الموظف","Employee portal"),("طلبات وموافقات","Requests and approvals")]),
  grp("العمليات","Operations",[("مركز العمليات","Operations centre"),("التعاميم","Circulars"),("مركز المستندات","Document centre"),("مركز الخطابات","Letters centre")]),
  grp("الشركة والرقابة","Company and control",[("أوراق وتراخيص الشركة","Company papers and licences"),("الرقابة الداخلية","Internal control"),("12 دورًا للصلاحيات","12 permission roles")])]),("نظام موارد بشرية سحابي مصمم للمنشآت السعودية.","A cloud HR system designed for Saudi establishments."),"tint")
+hr+=sec("من داخل البرنامج","Inside the product",SHOT_D+SHOT_P+shot('hr-payroll-m','الرواتب على الجوال','Payroll on mobile','m'),cls="alt")
 hr+=sec("يوم عمل نموذجي","A typical working day",steps([("صباحًا","Morning","تنبيهات المستندات التي تقترب من الانتهاء.","Alerts for documents nearing expiry."),("خلال اليوم","During the day","طلبات الموظفين تصل إلى مسار الموافقة.","Employee requests flow into the approval path."),("أسبوعيًا","Weekly","مراجعة جاهزية الامتثال.","Reviewing compliance readiness."),("عند اللزوم","As needed","تعميم على الموظفين من مركز العمليات.","A circular to staff from the operations centre.")]),EX,"alt")
 hr+=status_card("لا نذكر نسب التأمينات أو الأحكام النظامية قبل التحقق منها رسميًا.","We state no insurance rates or legal rules before they are officially verified.","tint")
 page('hr','مُحكَم HR للموارد البشرية','Mohkam HR – Human Resources','نظام موارد بشرية سحابي للمنشآت السعودية.','Cloud HR for Saudi establishments.',hr,("security","كيف نحمي بياناتك","How we protect your data"),"مُحكَم HR برنامج موارد بشرية سحابي للمنشآت السعودية.")
@@ -215,6 +226,11 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'modules.py'),
 # ===== الرئيسية =====
 FIX['index']+=[("نبني بمعايير عالمية:","نطمح إلى معايير عالمية:"),("We build to global standards:","We aim for global standards:")]
 h=fix('index',V5['index'])
+h=h.replace(MOCK_HR, '<div>'+SHOT_D+'</div>')
+FIX2=[("الرسوم أعلاه تصوّر توضيحي وليست لقطات من البرنامجين.","رسم ACC توضيحي. صورة HR لقطة من البرنامج ببيانات تجريبية."),("The visuals above are illustrations, not screenshots of the products.","The ACC visual is an illustration. The HR image is a product screenshot with sample data.")]
+for o,n in FIX2:
+    assert o in h, o; h=h.replace(o,n)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'legal.py'),encoding='utf-8').read())
 HL=sec("ما يميّزنا فعلًا","What genuinely sets us apart",grid([card("⛨","عزل تشمله الفحوص","Tested isolation","عزل بين الشركات يشمله فحص هجومي آلي (ACC).","Company isolation covered by an automated attack-style sweep (ACC)."),card("∑","حسابات آلية","Automatic postings","تكلفة المباع والإهلاك وإعادة تقييم العملة وضريبة الاستقطاع (ACC).","COGS, depreciation, FX revaluation and withholding tax (ACC)."),card("⏱","رواتب لحظية","Instant payroll","الرواتب والبدلات والخصومات تُحسب لحظيًا (HR).","Payroll, allowances and deductions computed instantly (HR)."),card("⇧","ملفات جاهزة للمنصات","Platform-ready files","ملفات تصدير لمدد والتأمينات مع فحص الآيبان والهوية (HR).","Export files for Mudad and insurance with IBAN and ID checks (HR)."),card("∞","IFRS وإيضاحات","IFRS and notes","بنود IFRS 16 وIAS 36 وIFRS 18 وحزمة إيضاحات آلية (ACC).","IFRS 16, IAS 36 and IFRS 18 items and an automatic notes pack (ACC)."),card("✉","مركز الخطابات","Letters centre","13 نوع خطاب للموظفين بتنسيق A4 (HR).","13 employee letter types in A4 layout (HR).")]),("انظر صفحة الميزات لحالة كل ميزة بصدق.","See the Features page for the honest status of each feature."),"alt")
 i=h.rfind('<section',0,h.index('لماذا مُحكَم؟')); h=h[:i]+HL+h[i:]
 PROM=sec("وعودنا… وحدودها","Our promises – and their limits",grid([card("✔","نقول لك الحقيقة","We tell you the truth","لكل ميزة حالة معلنة: متاح، جزئي، تصدير ملفات، أو مخطط له. لا نبيع وعودًا.","Every feature carries a declared status: available, partial, file export or planned. We do not sell promises."),card("🔒","بياناتك لك وحدك","Your data stays yours","عزل بين الشركات تشمله فحوص آلية، وصلاحيات بأدوار جاهزة.","Isolation between companies is covered by automated tests, with ready roles."),card("⚖","نلتزم قبل أن ننتشر","Compliance before scale","لن نبدأ الانتشار قبل اكتمال الجانب النظامي والتراخيص.","We will not scale before the legal and licensing side is complete.")]),("هذا ما نلتزم به اليوم، ويُراجَع مع كل إصدار.","This is what we commit to today, reviewed with every release."),"alt")
@@ -223,9 +239,10 @@ i=h.index('<section class="ny">'); h=h[:i]+PROM+THREE+BAND+h[i:]
 write('index', chrome(h,'index'))
 
 # ===== الأصول =====
+import shutil
+for f in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','shots','*.jpg')): shutil.copy(f, OUT)
 CSS=open(f'{SRC}/style.css',encoding='utf-8').read()+'\n'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'extra.css'),encoding='utf-8').read()
 open(f'{OUT}/style.css','w',encoding='utf-8').write(CSS)
-BASE='https://hassanmelhadry-collab.github.io/mohkam/'
 js=open(f'{SRC}/app.js',encoding='utf-8').read()
 for old,new in (("ونسجل كل عملية في سجل تدقيق","ونسجل العمليات الحساسة"),("log every action in an audit log","log sensitive actions")):
     if old in js: js=js.replace(old,new)
